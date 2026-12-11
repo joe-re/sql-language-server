@@ -333,11 +333,19 @@ export interface PrimaryKeyNode extends BaseNode {
   columns: string[]
 }
 
+export interface TableIndexNode extends BaseNode {
+  type: 'table_index'
+  keyword: KeywordNode
+  columns: string[]
+}
+
 export interface CreateTableStatement extends BaseNode {
   type: 'create_table'
   keyword: KeywordNode
   if_not_exists: KeywordNode | null
-  column_definitions: (FieldNode | ForeignKeyNode | PrimaryKeyNode)[]
+  column_definitions: (
+    FieldNode | ForeignKeyNode | PrimaryKeyNode | TableIndexNode
+  )[]
   select: SelectStatement | null
 }
 
