@@ -22,6 +22,36 @@ describe('CREATE TABLE statement', () => {
   })
 
 
+  describe('MySQL table indexes', () => {
+    it('parses an unnamed index after an unsigned column', () => {
+      const sql = `
+        CREATE TABLE party (
+          nes_party_id BIGINT UNSIGNED PRIMARY KEY not null,
+          nes_party_name VARCHAR(255) not null,
+          INDEX(nes_party_id)
+        );
+      `
+      expect(parse(sql)).toMatchObject({
+        column_definitions: [
+          { type: 'field', name: 'nes_party_id', data_type: { name: 'BIGINT' } },
+          { type: 'field', name: 'nes_party_name' },
+          { type: 'table_index', keyword: { value: 'INDEX' }, columns: ['nes_party_id'] }
+        ]
+      })
+    })
+
+    it('distinguishes an index from a column named index', () => {
+      const sql = 'CREATE TABLE t (index varchar(255), id int, index (index, id));'
+      expect(parse(sql)).toMatchObject({
+        column_definitions: [
+          { type: 'field', name: 'index', data_type: { name: 'varchar', args: ['255'] } },
+          { type: 'field', name: 'id' },
+          { type: 'table_index', keyword: { value: 'index' }, columns: ['index', 'id'] }
+        ]
+      })
+    })
+  })
+
   describe('With IF NOT EXIST', () => {
     it('should success to parse', () => {
       const sql = `CREATE TABLE IF NOT EXISTS Persons ( PersonID int, LastName varchar(255));`

@@ -1585,8 +1585,7 @@ export class Parser {
     }
   }
 
-  private parseColumnDefinition():
-    A.FieldNode | A.ForeignKeyNode | A.PrimaryKeyNode {
+  private parseColumnDefinition(): A.CreateTableStatement['column_definitions'][number] {
     const start = this.i
     if (this.acceptKeyword('CONSTRAINT', null)) this.requireName()
     this.expect('FOREIGN KEY', 'PRIMARY KEY')
@@ -1617,6 +1616,16 @@ export class Parser {
       return {
         type: 'primary_key',
         keyword: primary,
+        columns,
+        location: this.loc(start),
+      }
+    }
+    if (this.peekKeyword('INDEX') && this.isPunct(this.peek(1), '(')) {
+      const keyword = this.requireKeyword('INDEX', null)
+      const columns = this.parseNameList()
+      return {
+        type: 'table_index',
+        keyword,
         columns,
         location: this.loc(start),
       }
